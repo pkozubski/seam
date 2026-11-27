@@ -12,10 +12,12 @@ const TEST_PAYMENT_LINK = "https://buy.stripe.com/test_6oU00ialu1I1cP73vVfbq00";
   const pl = document.documentElement.lang === "pl";
   const ready = link => !link.includes("PLACEHOLDER");
 
-  /// Link Stripe w języku strony (Stripe Checkout przyjmuje ?locale=).
-  const checkoutUrl = link => {
+  /// Link Stripe w języku strony (Stripe Checkout przyjmuje ?locale=) ze źródłem ruchu w client_reference_id:
+  /// webhook zapisuje je w licenses.source, więc widać, skąd przyszli kupujący (analytics.js, npm run stats).
+  const checkoutUrl = (link, reference, locale = true) => {
     const url = new URL(link);
-    url.searchParams.set("locale", pl ? "pl" : "en");
+    if (locale) url.searchParams.set("locale", pl ? "pl" : "en");
+    if (reference) url.searchParams.set("client_reference_id", reference);
     return url.href;
   };
 
@@ -24,7 +26,9 @@ const TEST_PAYMENT_LINK = "https://buy.stripe.com/test_6oU00ialu1I1cP73vVfbq00";
   if (redirect) {
     const link = new URLSearchParams(location.search).has("test") ? TEST_PAYMENT_LINK : PAYMENT_LINK;
     if (ready(link)) {
-      location.replace(link); // bez locale: Stripe weźmie język przeglądarki
+      // /buy/ otwierają aplikacje; bez locale: Stripe weźmie język przeglądarki
+      window.seamStats?.track("buy_click", { from: "app" });
+      location.replace(checkoutUrl(link, "app", false));
     } else {
       redirect.querySelector("[data-buy-soon]").hidden = false;
       redirect.querySelector("[data-buy-going]").hidden = true;
@@ -36,7 +40,8 @@ const TEST_PAYMENT_LINK = "https://buy.stripe.com/test_6oU00ialu1I1cP73vVfbq00";
   document.querySelectorAll("[data-checkout]").forEach(button => {
     if (ready(PAYMENT_LINK)) {
       // bez JS przycisk prowadzi do cennika, z JS prosto do Stripe
-      button.href = checkoutUrl(PAYMENT_LINK);
+      button.href = checkoutUrl(PAYMENT_LINK, window.seamStats?.reference);
+      button.addEventListener("click", () => window.seamStats?.track("buy_click", { from: button.dataset.checkout || "pricing" }));
       return;
     }
     button.addEventListener("click", e => {

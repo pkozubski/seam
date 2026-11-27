@@ -170,9 +170,11 @@ async function issueLicense(env, session, livemode) {
   if (links.length && !links.includes(session.payment_link)) return; // inny produkt na tym koncie Stripe
   const email = String(session.customer_details?.email ?? session.customer_email ?? "").trim().toLowerCase();
   const country = session.customer_details?.address?.country ?? null;
-  await env.DB.prepare(`INSERT INTO licenses (key, email, status, test, checkout_session, payment_intent, country, created_at)
-      VALUES (?, ?, 'active', ?, ?, ?, ?, ?) ON CONFLICT (checkout_session) DO NOTHING`)
-    .bind(generateKey(), email, livemode ? 0 : 1, session.id, session.payment_intent ?? null, country, new Date().toISOString())
+  // client_reference_id z linku Stripe: źródło ruchu ze strony (web_…) albo „app” (site/checkout.js)
+  const source = /^[A-Za-z0-9_-]{1,200}$/.test(session.client_reference_id ?? "") ? session.client_reference_id.toLowerCase().slice(0, 120) : null;
+  await env.DB.prepare(`INSERT INTO licenses (key, email, status, test, checkout_session, payment_intent, country, source, created_at)
+      VALUES (?, ?, 'active', ?, ?, ?, ?, ?, ?) ON CONFLICT (checkout_session) DO NOTHING`)
+    .bind(generateKey(), email, livemode ? 0 : 1, session.id, session.payment_intent ?? null, country, source, new Date().toISOString())
     .run();
   const license = await env.DB.prepare("SELECT * FROM licenses WHERE checkout_session = ?").bind(session.id).first();
   // Ponowiony webhook dośle mail, jeśli poprzednia próba się nie udała.

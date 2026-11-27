@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>seam: Mac and PC. One desk.</title>
-  <meta name="description" content="One keyboard and mouse, a shared clipboard, Mac audio and windows in both directions. Seam connects a Mac and a Windows PC over your local network, with no account and no cloud.">
+  <title>Seam: share keyboard, mouse and clipboard between Mac and PC</title>
+  <meta name="description" content="Use one keyboard and mouse on a Mac and a Windows PC, copy and paste between them, and send Mac audio and windows either way. Local network only, no account. Free; Pro $10 once.">
   <meta name="theme-color" content="#0a1fa8">
   <link rel="canonical" href="https://seamdesk.app/">
   <link rel="alternate" hreflang="en" href="https://seamdesk.app/">
@@ -16,6 +16,14 @@
   <meta property="og:url" content="https://seamdesk.app/">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="pl_PL">
+  <meta property="og:site_name" content="Seam">
+  <meta property="og:image" content="https://seamdesk.app/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Seam: Mac and PC. One desk. A MacBook and a PC monitor running Seam among the clouds.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://seamdesk.app/assets/og.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Seam","url":"https://seamdesk.app/","description":"Share one keyboard and mouse between a Mac and a Windows PC, with a shared clipboard, Mac audio on the PC and windows in both directions, over your local network.","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 14.2 or later, Windows 10, Windows 11","inLanguage":"en","image":"https://seamdesk.app/assets/og.jpg","downloadUrl":["https://seamdesk.app/download/mac","https://seamdesk.app/download/windows"],"offers":[{"@type":"Offer","name":"Seam Free","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Seam Pro","price":"10","priceCurrency":"USD","url":"https://seamdesk.app/#pricing"}],"publisher":{"@type":"Organization","name":"Seam","url":"https://seamdesk.app/","logo":"https://seamdesk.app/assets/apple-touch-icon.png","email":"support@seamdesk.app"}}</script>
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" as="font" type="font/woff2" href="fonts/inter-latin-wght-normal.woff2" crossorigin>
@@ -134,8 +142,8 @@
                 <div class="globalnav-submenu-group globalnav-submenu-group-elevated">
                   <h2 class="globalnav-submenu-header">Download Seam</h2>
                   <ul class="globalnav-submenu-list">
-                    <li class="globalnav-submenu-list-item-elevated"><a class="globalnav-submenu-link" href="https://github.com/pkozubski/seam-releases/releases/latest/download/Seam-macOS.zip">For Mac</a></li>
-                    <li class="globalnav-submenu-list-item-elevated"><a class="globalnav-submenu-link" href="https://github.com/pkozubski/seam-releases/releases/latest/download/Seam-Windows-x64.exe">For Windows</a></li>
+                    <li class="globalnav-submenu-list-item-elevated"><a class="globalnav-submenu-link" href="download/mac" rel="nofollow" data-download="nav">For Mac</a></li>
+                    <li class="globalnav-submenu-list-item-elevated"><a class="globalnav-submenu-link" href="download/windows" rel="nofollow" data-download="nav">For Windows</a></li>
                   </ul>
                 </div>
                 <div class="globalnav-submenu-group">
@@ -168,10 +176,10 @@
         <h1>Mac and PC.<br>One desk.</h1>
         <p class="hero__lead">One keyboard and mouse, a shared clipboard, Mac audio and windows in both directions. Over your local network, with no account.</p>
         <div class="hero__cta" data-download-buttons>
-          <a class="btn btn--light" data-os="mac" href="https://github.com/pkozubski/seam-releases/releases/latest/download/Seam-macOS.zip">
+          <a class="btn btn--light" data-os="mac" href="download/mac" rel="nofollow" data-download="hero">
             <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v9m0 0-4-4m4 4 4-4M4 16h12"/></svg>Download for Mac
           </a>
-          <a class="btn btn--ghost" data-os="windows" href="https://github.com/pkozubski/seam-releases/releases/latest/download/Seam-Windows-x64.exe">
+          <a class="btn btn--ghost" data-os="windows" href="download/windows" rel="nofollow" data-download="hero">
             <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v9m0 0-4-4m4 4 4-4M4 16h12"/></svg>Download for Windows
           </a>
         </div>
@@ -593,7 +601,7 @@
             <li>Updates itself, signature verified</li>
             <li>Works only on your local network</li>
           </ul>
-          <a class="btn btn--blue" href="https://github.com/pkozubski/seam-releases/releases/latest/download/Seam-macOS.zip"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0-4-4m4 4 4-4M4 16h12"/></svg>Download for Mac</a>
+          <a class="btn btn--blue" href="download/mac" rel="nofollow" data-download="download"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0-4-4m4 4 4-4M4 16h12"/></svg>Download for Mac</a>
         </article>
         <article class="platform platform--dark reveal" data-platform="windows">
           <header class="platform__head"><img src="assets/seam-icon.webp" alt="" width="44" height="44"><h3>Seam for Windows</h3></header>
@@ -607,7 +615,7 @@
             <li>Updates itself, signature verified</li>
             <li>Mac windows on the taskbar (Pro, beta)</li>
           </ul>
-          <a class="btn btn--soft" href="https://github.com/pkozubski/seam-releases/releases/latest/download/Seam-Windows-x64.exe"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0-4-4m4 4 4-4M4 16h12"/></svg>Download for Windows</a>
+          <a class="btn btn--soft" href="download/windows" rel="nofollow" data-download="download"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0-4-4m4 4 4-4M4 16h12"/></svg>Download for Windows</a>
         </article>
       </div>
       <p class="download__note"><a href="https://github.com/pkozubski/seam-releases/releases">All releases and checksums on GitHub</a></p>
@@ -647,6 +655,7 @@
   </footer>
   </div>
 
+  <script src="analytics.js" defer></script>
   <script src="main.js" defer></script>
   <script src="gallery.js" defer></script>
   <script src="nav.js" defer></script>

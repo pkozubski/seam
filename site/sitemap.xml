@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mapa strony dla wyszukiwarek; każda strona w obu językach z hreflang. Nowa strona = nowe wpisy tutaj. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://seamdesk.app/</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://seamdesk.app/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://seamdesk.app/pl/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://seamdesk.app/"/>
+  </url>
+  <url>
+    <loc>https://seamdesk.app/pl/</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://seamdesk.app/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://seamdesk.app/pl/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://seamdesk.app/"/>
+  </url>
+  <url>
+    <loc>https://seamdesk.app/legal/privacy/</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://seamdesk.app/legal/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://seamdesk.app/pl/legal/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://seamdesk.app/legal/privacy/"/>
+  </url>
+  <url>
+    <loc>https://seamdesk.app/pl/legal/privacy/</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://seamdesk.app/legal/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://seamdesk.app/pl/legal/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://seamdesk.app/legal/privacy/"/>
+  </url>
+  <url>
+    <loc>https://seamdesk.app/legal/eula/</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://seamdesk.app/legal/eula/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://seamdesk.app/pl/legal/eula/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://seamdesk.app/legal/eula/"/>
+  </url>
+  <url>
+    <loc>https://seamdesk.app/pl/legal/eula/</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://seamdesk.app/legal/eula/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://seamdesk.app/pl/legal/eula/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://seamdesk.app/legal/eula/"/>
+  </url>
+  <url>
+    <loc>https://seamdesk.app/legal/refunds/</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://seamdesk.app/legal/refunds/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://seamdesk.app/pl/legal/refunds/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://seamdesk.app/legal/refunds/"/>
+  </url>
+  <url>
+    <loc>https://seamdesk.app/pl/legal/refunds/</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://seamdesk.app/legal/refunds/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://seamdesk.app/pl/legal/refunds/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://seamdesk.app/legal/refunds/"/>
+  </url>
+  <url>
+    <loc>https://seamdesk.app/legal/imprint/</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.2</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://seamdesk.app/legal/imprint/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://seamdesk.app/pl/legal/imprint/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://seamdesk.app/legal/imprint/"/>
+  </url>
+  <url>
+    <loc>https://seamdesk.app/pl/legal/imprint/</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.2</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://seamdesk.app/legal/imprint/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://seamdesk.app/pl/legal/imprint/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://seamdesk.app/legal/imprint/"/>
+  </url>
+</urlset>

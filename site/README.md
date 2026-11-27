@@ -21,6 +21,10 @@ python3 -m http.server 4173 --directory site
 | `styles.css`, `nav.css`, `gallery.css`, `legal.css` | style; `legal.css` tylko na stronach prawnych i 404 |
 | `main.js`, `nav.js`, `gallery.js` | zachowanie strony głównej; teksty dla czytników ekranu wg `<html lang>` |
 | `lang.js` | przełącznik EN/PL i podpowiedź „Polska wersja?” |
+| `analytics.js` | statystyki bez ciasteczek: wejście i klik „Buy Pro” → `/a`, źródło ruchu do linków pobierania, przełącznika języka i Stripe |
+| `worker/` | Worker strony: licznik pobrań `/download/…`, zdarzenia `/a`, cron czyszczący (testy: `node --test "site/worker/*.test.js"`) |
+| `robots.txt`, `sitemap.xml` | dla wyszukiwarek; nowa strona = nowe wpisy w `sitemap.xml` (oba języki z hreflang) |
+| `assets/og.jpg`, `assets/pl/og.jpg` | obrazek do udostępnień 1200×630 (og:image, twitter:card) |
 | `checkout.js` | przycisk „Buy Pro” → Stripe Payment Link; strona `buy/` (otwierana z aplikacji) przekierowuje do Stripe |
 | `license.js`, `license/`, `pl/license/` | klucz po zakupie (z `api.seamdesk.app`) i „Wyślij klucz ponownie” |
 | `fonts/` | Inter (zmienna grubość, łacina + łacina rozszerzona) z `@fontsource-variable/inter` 5.3.0, licencja `OFL.txt` |
@@ -29,7 +33,9 @@ python3 -m http.server 4173 --directory site
 | `wrangler.jsonc`, `.assetsignore` | deploy na Cloudflare Workers (static assets) |
 
 Wszystkie odnośniki między stronami są względne, więc strona działa z `python3 -m http.server` i pod dowolną
-domeną. Wyjątek: `canonical`, `hreflang` i `og:url` muszą mieć pełny adres.
+domeną. Wyjątki: `canonical`, `hreflang`, `og:url`, `og:image` i JSON-LD muszą mieć pełny adres, a pobieranie
+(`download/mac`) działa tylko z Workerem: `npx wrangler@4 dev -c site/wrangler.jsonc --persist-to <katalog>` po
+`npx wrangler@4 d1 migrations apply seam-licenses --local --persist-to <katalog>` w `license-server/`.
 
 ## Wersje językowe
 
@@ -60,13 +66,48 @@ domeną. Wyjątek: `canonical`, `hreflang` i `og:url` muszą mieć pełny adres.
 
 ## Pobieranie
 
-Przyciski wskazują `github.com/pkozubski/seam-releases/releases/latest/download/Seam-macOS.zip` i
-`Seam-Windows-x64.exe` (publiczne repo wydań). Główny przycisk w hero wybiera `main.js` według systemu
-odwiedzającego. Strona nie linkuje do repo źródłowego (będzie prywatne): dokumenty są w `legal/`, lista zmian
+Przyciski wskazują `/download/mac` i `/download/windows` (`rel="nofollow"`, `data-download` = miejsce przycisku:
+`nav`, `hero`, `download`). Worker liczy pobranie i przekierowuje 302 do
+`github.com/pkozubski/seam-releases/releases/latest/download/Seam-macOS.zip` / `Seam-Windows-x64.exe` (publiczne
+repo wydań). `/download` bez systemu wybiera plik wg user agenta, a telefon kieruje do sekcji pobierania: to adres do
+podawania w promocji. Główny przycisk w hero wybiera `main.js` według systemu odwiedzającego. Strona nie linkuje do repo źródłowego (będzie prywatne): dokumenty są w `legal/`, lista zmian
 to strona wydań w `seam-releases`.
 
 Zrzuty aplikacji w `assets/app-*.webp` pochodzą z `Seam --ui-preview <plik> --ui-section <sekcja>`; po zmianach
 wyglądu aplikacji zrób je ponownie i przekonwertuj (maks. 1600 px szerokości). Na razie są polskie na obu wersjach.
+
+## Statystyki (promocja)
+
+Własne, bez ciasteczek i zewnętrznych usług (opis w polityce prywatności, sekcja „This website”). Tabela
+`site_events` w bazie D1 `seam-licenses` (migracja `license-server/migrations/0002_site_events.sql`):
+
+| Zdarzenie | Skąd | Co zapisuje |
+|---|---|---|
+| `pageview` | `analytics.js` → `POST /a` (strona główna EN/PL, `buy/`, `license/`) | strona, język, źródło, kraj, system, telefon/komputer |
+| `download` | Worker przy `GET /download/…` (działa też bez JS) | to samo + plik (`mac`/`windows`) i przycisk (`from`) |
+| `buy_click` | `checkout.js` → `/a`; `buy/` z aplikacji jako `from=app` | to samo + przycisk |
+
+- Źródło: `utm_source`/`utm_medium`/`utm_campaign` albo `?ref=` z adresu, a bez nich host odsyłacza zamieniony na
+  nazwę (google, reddit, hackernews, producthunt, chatgpt…) z medium `organic`/`social`/`ai`/`referral`; bez
+  odsyłacza `direct`. Lista w `worker/analytics.js` (`KNOWN_HOSTS`).
+- Linki w promocji oznaczaj: `https://seamdesk.app/?utm_source=reddit&utm_medium=social&utm_campaign=launch` albo
+  krócej `https://seamdesk.app/?ref=macrumors`; link prosto do pliku: `https://seamdesk.app/download?ref=…`.
+- Nie liczymy robotów, podglądów linków (Slack, Discord…), prefetchu ani `HEAD`. Nie zapisujemy IP, pełnego UA ani
+  identyfikatora; zdarzenia starsze niż 400 dni usuwa cron Workera (`17 3 * * *`).
+- Zakupy: przycisk „Buy Pro” dodaje do linku Stripe `client_reference_id=web_<źródło>[__<kampania>]`, `buy/` z
+  aplikacji `app`; webhook zapisuje to w `licenses.source`.
+- Raport: `cd license-server && npm run stats` (30 dni) albo `npm run stats -- 7`: wejścia, pobrania, konwersja wg
+  źródła, kampanie, kraje, przyciski, zakupy wg źródła, aktywne komputery z Pro i liczniki plików na GitHubie
+  (te ostatnie obejmują też auto-aktualizacje, więc rosną z każdym wydaniem).
+
+## SEO
+
+- `<title>` i `description` z frazami, których ludzie szukają („share keyboard and mouse between Mac and PC”,
+  „klawiatura i mysz dla Maca i PC”); `og:title` zostaje hasłem marki.
+- JSON-LD `SoftwareApplication` (ceny Free/Pro, systemy, `downloadUrl`) w `<head>` obu stron głównych.
+- `robots.txt` wyklucza `/download`, `/buy/`, `/license/`; `buy/` i `license/` mają też `noindex`.
+- Obrazek `og.jpg`: niebieski gradient, hasło i `stage-scene.webp` wtopiona z prawej (Chrome headless 1200×630, JPEG 85).
+- Po zmianie treści: zaktualizuj `<lastmod>` w `sitemap.xml`.
 
 ## Strony prawne
 
@@ -76,11 +117,15 @@ review” (`.legal__draft`, komentarz `TODO(launch)`). Po akceptacji usuń ramk�
 
 ## Deploy (Cloudflare Workers, static assets)
 
-- `wrangler.jsonc`: worker `seam-site`, `assets.directory: "."`, `html_handling: "auto-trailing-slash"`
-  (`/legal/eula` → `/legal/eula/`), `not_found_handling: "404-page"`. Bez skryptu Workera.
-- `.assetsignore` pomija `wrangler.jsonc`, `README.md`, `.wrangler/`.
-- `.github/workflows/site.yml`: `cloudflare/wrangler-action` uruchamia `wrangler deploy` w `site/` przy pushu na
-  `main` ze zmianami w `site/**` (albo ręcznie). Sekrety: `CLOUDFLARE_API_TOKEN` (szablon „Edit Cloudflare
+- `wrangler.jsonc`: worker `seam-site`, `main: worker/index.js`, `assets.directory: "."`,
+  `run_worker_first` tylko dla `/download`, `/download/*`, `/a` (reszta to pliki statyczne bez Workera),
+  `html_handling: "auto-trailing-slash"` (`/legal/eula` → `/legal/eula/`), `not_found_handling: "404-page"`,
+  wiązanie D1 `DB` do tej samej bazy co serwer licencji, cron czyszczący statystyki.
+- `.assetsignore` pomija `wrangler.jsonc`, `README.md`, `.wrangler/`, `worker/`.
+- Tabela `site_events` musi istnieć przed pierwszym zapisem: migrację stosuje `license-server.yml`. Bez niej Worker
+  nadal przekierowuje, tylko loguje błąd zapisu.
+- `.github/workflows/site.yml`: testy Workera, potem `cloudflare/wrangler-action` uruchamia `wrangler deploy` w
+  `site/` przy pushu ze zmianami w `site/**` (albo ręcznie). Sekrety: `CLOUDFLARE_API_TOKEN` (szablon „Edit Cloudflare
   Workers”), opcjonalnie `CLOUDFLARE_ACCOUNT_ID`.
 - Sprawdzenie konfiguracji bez wysyłki: `cd site && npx wrangler deploy --dry-run` (potem usuń `site/.wrangler/`).
 

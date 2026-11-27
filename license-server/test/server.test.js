@@ -287,3 +287,13 @@ test("CORS only for the site", async () => {
   }), env);
   assert.equal(preflight.status, 204);
 });
+
+// ---------- źródło zakupu ----------
+
+test("the checkout's client_reference_id is stored as the license source", async () => {
+  await webhook(checkoutCompleted("cs_live_source00001", { client_reference_id: "web_Reddit__launch" }));
+  await webhook(checkoutCompleted("cs_live_source00002", { client_reference_id: "bad value!" }));
+  await webhook(checkoutCompleted("cs_live_source00003"));
+  const rows = env.DB.raw.prepare("SELECT checkout_session, source FROM licenses ORDER BY checkout_session").all();
+  assert.deepEqual(rows.map(r => r.source), ["web_reddit__launch", null, null]);
+});

@@ -1,0 +1,10 @@
+# seamdesk.app
+User-agent: *
+Allow: /
+# licznik pobrań (przekierowania do GitHub), zakup i strona klucza nie są treścią do indeksu
+Disallow: /download
+Disallow: /buy/
+Disallow: /license/
+Disallow: /pl/license/
+
+Sitemap: https://seamdesk.app/sitemap.xml

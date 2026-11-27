@@ -30,6 +30,16 @@ spacje, O/0 i I/L/1 nie mają znaczenia przy wpisywaniu.
 **Tryb testowy:** zakup w trybie testowym Stripe (karta `4242 4242 4242 4242`) daje licencję z `test: true`. Przyjmują
 ją tylko buildy kanału dev (`LicenseConfig.acceptsTestLicenses`). Sekret webhooka testowego nie wyda licencji live.
 
+## Statystyki strony i źródła zakupów
+
+Ta sama baza D1 trzyma tabelę `site_events` (migracja `0002_site_events.sql`), do której pisze Worker strony
+(`site/worker/`, opis w [site/README.md](../site/README.md) → „Statystyki”). Webhook zapisuje `client_reference_id`
+z linku Stripe w `licenses.source` (`web_<źródło>[__<kampania>]` ze strony, `app` z aplikacji).
+
+```sh
+cd license-server && npm run stats        # raport z 30 dni (wrangler musi być zalogowany); npm run stats -- 7
+```
+
 ## Testy
 
 ```sh
