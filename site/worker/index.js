@@ -32,7 +32,7 @@ function download(request, env, ctx, url, path) {
   }
   const location = DOWNLOADS[target];
   if (!location) return redirect(new URL(url.searchParams.get("lang") === "pl" ? "/pl/#pobierz" : "/#download", url).href);
-  if (request.method === "GET" && !isBot(request)) {
+  if (request.method === "GET" && !isBot(request, { navigation: true })) {
     ctx.waitUntil(record(env, request, {
       type: "download",
       target,

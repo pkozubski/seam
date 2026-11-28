@@ -80,10 +80,18 @@ export function visitor(ua) {
 }
 
 /// Roboty, podglądy linków i narzędzia: przekierowanie działa, ale nie liczymy ich.
-export function isBot(request) {
-  const ua = request.headers.get("User-Agent") ?? "";
+/// `navigation`: pobranie liczy się tylko jako przejście w przeglądarce (Sec-Fetch-Mode: navigate, od Safari 16.4
+/// wysyłają je wszystkie przeglądarki). Skanery z UA przeglądarki wchodzą na /download/… bez tych nagłówków.
+export function isBot(request, { navigation = false } = {}) {
+  const headers = request.headers;
+  const ua = headers.get("User-Agent") ?? "";
   if (!ua || ua.length < 20) return true;
-  if (/prefetch|prerender/i.test(request.headers.get("Sec-Purpose") ?? request.headers.get("Purpose") ?? "")) return true;
+  if (!headers.get("Accept-Language")) return true;
+  if (navigation && headers.get("Sec-Fetch-Mode") !== "navigate") return true;
+  // beacon z /a: sendBeacon zawsze z tej samej strony
+  const site = headers.get("Sec-Fetch-Site");
+  if (!navigation && site && site !== "same-origin") return true;
+  if (/prefetch|prerender/i.test(headers.get("Sec-Purpose") ?? headers.get("Purpose") ?? "")) return true;
   return /bot|crawl|spider|slurp|preview|fetch|scan|monitor|curl|wget|python|httpclient|okhttp|go-http|java\/|node|axios|headless|lighthouse|pagespeed|facebookexternalhit|embedly|whatsapp|telegram|discord|slack|skype|vkshare|bitly|feed|rss/i.test(ua);
 }
 

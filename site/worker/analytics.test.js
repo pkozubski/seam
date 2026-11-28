@@ -8,6 +8,8 @@ import { createD1 } from "../../license-server/test/d1.js";
 const MAC_SAFARI = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
 const WIN_CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+// Nagłówki prawdziwej przeglądarki przy kliknięciu linku na stronie
+const BROWSER = { "Accept-Language": "pl-PL,pl;q=0.9,en;q=0.8", "Sec-Fetch-Mode": "navigate", "Sec-Fetch-Site": "same-origin" };
 
 let env;
 let pending;
@@ -19,7 +21,7 @@ beforeEach(() => {
 });
 
 async function call(path, { method = "GET", ua = MAC_SAFARI, headers = {}, body, country = "PL" } = {}) {
-  const request = new Request(`https://seamdesk.app${path}`, { method, body, headers: { "User-Agent": ua, ...headers } });
+  const request = new Request(`https://seamdesk.app${path}`, { method, body, headers: { "User-Agent": ua, ...BROWSER, ...headers } });
   Object.defineProperty(request, "cf", { value: { country } });
   const response = await worker.fetch(request, env, ctx);
   await Promise.all(pending);
@@ -55,7 +57,7 @@ test("download without JS takes utm tags from the same-site Referer", async () =
 });
 
 test("a direct link from another site counts that site as the referrer", async () => {
-  await call("/download/mac", { headers: { Referer: "https://old.reddit.com/" } });
+  await call("/download/mac", { headers: { Referer: "https://old.reddit.com/", "Sec-Fetch-Site": "cross-site" } });
   const [row] = events();
   assert.equal(row.source, "reddit");
   assert.equal(row.medium, "social");
@@ -74,6 +76,9 @@ test("bots, link previews, prefetch and HEAD are redirected but not counted", as
   await call("/download/mac", { ua: "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)" });
   await call("/download/mac", { ua: "curl/8.7.1" });
   await call("/download/mac", { headers: { "Sec-Purpose": "prefetch" } });
+  // skaner z UA przeglądarki, ale bez nagłówków nawigacji i języka
+  await call("/download/mac", { ua: IPHONE, headers: { "Sec-Fetch-Mode": "", "Sec-Fetch-Site": "", "Accept-Language": "" } });
+  await call("/download/windows", { headers: { "Sec-Fetch-Mode": "no-cors" } });
   const head = await call("/download/mac", { method: "HEAD" });
   assert.equal(head.status, 302);
   assert.equal(events().length, 0);
@@ -95,6 +100,9 @@ test("beacon rejects other origins, unknown types and junk", async () => {
   assert.equal((await call("/a", { method: "POST", body: "{" })).status, 400);
   assert.equal((await call("/a", { method: "POST", body: "x".repeat(5000) })).status, 400);
   assert.equal((await call("/a")).status, 405);
+  // beacon z innej strony albo bez języka nie jest liczony
+  await call("/a", { method: "POST", body: ok, headers: { "Sec-Fetch-Site": "cross-site" } });
+  await call("/a", { method: "POST", body: ok, headers: { "Accept-Language": "" } });
   await call("/a", { method: "POST", body: JSON.stringify({ type: "pageview", path: "/<script>", lang: "xx" }) });
   const [row] = events();
   assert.equal(row.path, null);
@@ -126,7 +134,8 @@ test("helpers", async () => {
   assert.equal(clean(""), null);
   assert.deepEqual(visitor(IPHONE), { os: "ios", device: "mobile" });
   assert.deepEqual(visitor(WIN_CHROME), { os: "windows", device: "desktop" });
-  assert.equal(isBot(new Request("https://x/", { headers: { "User-Agent": WIN_CHROME } })), false);
+  assert.equal(isBot(new Request("https://x/", { headers: { "User-Agent": WIN_CHROME, ...BROWSER } }), { navigation: true }), false);
+  assert.equal(isBot(new Request("https://x/", { headers: { "User-Agent": WIN_CHROME } })), true);
   await call("/download/mac");
   env.DB.raw.prepare("UPDATE site_events SET created_at = '2020-01-01T00:00:00.000Z'").run();
   await call("/download/mac");

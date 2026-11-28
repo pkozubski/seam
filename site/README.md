@@ -92,7 +92,9 @@ Własne, bez ciasteczek i zewnętrznych usług (opis w polityce prywatności, se
   odsyłacza `direct`. Lista w `worker/analytics.js` (`KNOWN_HOSTS`).
 - Linki w promocji oznaczaj: `https://seamdesk.app/?utm_source=reddit&utm_medium=social&utm_campaign=launch` albo
   krócej `https://seamdesk.app/?ref=macrumors`; link prosto do pliku: `https://seamdesk.app/download?ref=…`.
-- Nie liczymy robotów, podglądów linków (Slack, Discord…), prefetchu ani `HEAD`. Nie zapisujemy IP, pełnego UA ani
+- Nie liczymy robotów, podglądów linków (Slack, Discord…), prefetchu ani `HEAD`. Pobranie liczy się tylko jako
+  przejście w przeglądarce (`Sec-Fetch-Mode: navigate` i `Accept-Language`), bo skanery z UA przeglądarki wchodzą
+  prosto na `/download/…` bez tych nagłówków; beacon tylko z tej samej strony (`Sec-Fetch-Site: same-origin`). Nie zapisujemy IP, pełnego UA ani
   identyfikatora; zdarzenia starsze niż 400 dni usuwa cron Workera (`17 3 * * *`).
 - Zakupy: przycisk „Buy Pro” dodaje do linku Stripe `client_reference_id=web_<źródło>[__<kampania>]`, `buy/` z
   aplikacji `app`; webhook zapisuje to w `licenses.source`.
