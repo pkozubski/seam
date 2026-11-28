@@ -1,0 +1,52 @@
+name: Site
+
+# Strona seam (site/) na Cloudflare Workers: pliki statyczne + Worker licznika (site/worker/); konfiguracja w site/wrangler.jsonc.
+# Tabela site_events w D1 powstaje z migracji serwera licencji (license-server.yml).
+on:
+  push:
+    # Gałąź robocza też wdraża, dopóki strona żyje na niej (strona jest już publiczna pod seamdesk.app).
+    branches: [main, "feature/virtual-display"]
+    paths:
+      - "site/**"
+      - "license-server/test/d1.js"
+      - ".github/workflows/site.yml"
+  pull_request:
+    paths:
+      - "site/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-deploy
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Worker tests (node:test + node:sqlite)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test --no-warnings=ExperimentalWarning "site/worker/*.test.js"
+
+  deploy:
+    name: Deploy to Cloudflare
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy assets and Worker
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          # potrzebne tylko, gdy token ma dostęp do więcej niż jednego konta Cloudflare
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: site
+          command: deploy

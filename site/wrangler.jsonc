@@ -1,0 +1,34 @@
+// Strona seam na Cloudflare Workers: pliki statyczne z tego katalogu i mały Worker (worker/index.js) tylko dla
+// licznika pobrań (/download/…) i zdarzeń strony (/a). Deploy: .github/workflows/site.yml. Pomijane pliki: .assetsignore.
+{
+  "$schema": "https://unpkg.com/wrangler@latest/config-schema.json",
+  "name": "seam-site",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    // tylko te adresy idą do Workera; reszta to pliki statyczne bez jego udziału
+    "run_worker_first": ["/download", "/download/*", "/a"],
+    // /legal/eula → /legal/eula/ (pliki legal/eula/index.html)
+    "html_handling": "auto-trailing-slash",
+    // nieznany adres → 404.html ze statusem 404
+    "not_found_handling": "404-page"
+  },
+  // Ta sama baza co serwer licencji; tabela site_events i jej migracja są w license-server/migrations/.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "seam-licenses",
+      "database_id": "91896c40-347d-41f9-9956-7b20c67345b4"
+    }
+  ],
+  // codziennie usuwa zdarzenia starsze niż 400 dni
+  "triggers": { "crons": ["17 3 * * *"] },
+  "observability": { "enabled": true },
+  // Własna domena (strefa seamdesk.app w tym samym koncie Cloudflare); www pokazuje to samo, canonical wskazuje seamdesk.app.
+  "routes": [
+    { "pattern": "seamdesk.app", "custom_domain": true },
+    { "pattern": "www.seamdesk.app", "custom_domain": true }
+  ]
+}
